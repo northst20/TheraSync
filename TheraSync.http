@@ -1,0 +1,6 @@
+@TheraSync_HostAddress = http://localhost:5057
+
+GET {{TheraSync_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
