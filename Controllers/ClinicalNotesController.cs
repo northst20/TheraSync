@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TheraSync.Data;
 using TheraSync.DTOs;
 using TheraSync.Models;
+using Npgsql;
 
 namespace TheraSync.Controllers
 {
@@ -30,6 +31,9 @@ namespace TheraSync.Controllers
             if (appointment == null)
                 return NotFound();
 
+            if (appointment.Status != AppointmentStatus.Completed)
+                return BadRequest("Clinical notes can only be added to completed appointments.");
+
             if (appointment.ClinicalNote != null)
                 return BadRequest("A clinical note already exists for this appointment.");
 
@@ -45,7 +49,14 @@ namespace TheraSync.Controllers
             };
 
             _context.ClinicalNotes.Add(note);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
+            {
+                return BadRequest("A clinical note already exists for this appointment.");
+            }
 
             var response = new ClinicalNoteResponseDto
             {

@@ -35,6 +35,9 @@ namespace TheraSync.Controllers
             if (exists)
                 return Conflict("A patient with the same first name, last name, and date of birth already exists.");
 
+            if (request.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
+                return BadRequest("Date of birth cannot be in the future.");
+
             var patient = new Patient
             {
                 Id = Guid.NewGuid(),

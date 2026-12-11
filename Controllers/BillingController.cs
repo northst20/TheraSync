@@ -4,6 +4,7 @@ using TheraSync.Data;
 using TheraSync.DTOs;
 using TheraSync.Models;
 using TheraSync.Services.Interfaces;
+using Npgsql;
 
 namespace TheraSync.Controllers
 {
@@ -25,15 +26,18 @@ namespace TheraSync.Controllers
             {
                 var result = await _billingService.GenerateInvoiceAsync(appointmentId);
                 return Ok(result);
-            } catch (KeyNotFoundException ex)
+            }
+            catch (KeyNotFoundException ex)
             {
                 return NotFound(ex.Message);
-            } catch (InvalidOperationException ex)
+            }
+            catch (InvalidOperationException ex)
             {
                 return BadRequest(ex.Message);
-            } catch (Exception ex)
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
             {
-                return BadRequest(ex.Message);
+                return Conflict("An invoice already exists for this appointment.");
             }
         }
 
@@ -50,10 +54,6 @@ namespace TheraSync.Controllers
                 return NotFound(ex.Message);
             }
             catch (InvalidOperationException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            catch (Exception ex)
             {
                 return BadRequest(ex.Message);
             }
