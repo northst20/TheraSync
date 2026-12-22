@@ -1,12 +1,12 @@
 ﻿# TheraSync
 
-A clinical workflow API built with ASP.NET Core, Entity FRamework Core and PostgreSQL. It manages patients, providers, appointments, billing and SOAP clinical notes. An Angular client lives in a separate repository: https://github.com/northst20/therasync-web.
+A clinical workflow API built with ASP.NET Core, Entity Framework Core and PostgreSQL. It manages patients, providers, appointments, billing and SOAP clinical notes. An Angular client lives in a separate repository: https://github.com/northst20/therasync-web.
 
-> **Status: demo project, not production-ready.** The API currently has **no authentication or authorization**. Do not use it with real patient data or expost it beyond localhost.
+> **Status: demo project, not production-ready.** The API currently has **no authentication or authorization**. Do not use it with real patient data or expose it beyond localhost.
 
 ## Features
 
-- **Patients**: create and list. A patient is unique by first name + last name + date of birth (case-insensitive, enforced in code and by a unique databse index). Future birth dates are rejected.
+- **Patients**: create and list. A patient is unique by first name + last name + date of birth (the API check ignores case and surrounding spaces; a unique database index blocks exact duplicates). Future birth dates are rejected.
 - **Providers**: create and list.
 - **Appointments**: create, list, complete and cancel. Overlapping appointments for the same provider are rejected.
 - **Billing**: generate an invoice for a completed appointment. One invoice per appointment is enforced by a unique database index. Update an invoice's payment status.
@@ -15,15 +15,15 @@ A clinical workflow API built with ASP.NET Core, Entity FRamework Core and Postg
 ## Tech stack
 
 - ASP.NET Core Web API (.NET 10)
-- Entity Framework Core wth Npgsql (PostgreSQL)
+- Entity Framework Core with Npgsql (PostgreSQL)
 - Swagger / OpenAPI (Development Only)
 
 ### Setup
 
 1. Create the database:
-   '''sql
+   ```sql
    CREATE DATABASE clinical_workflow_db;
-   '''
+   ```
 2. Store the connection string in user secrets (`appsettings.json` contains only a placeholder, so no password is committed):
    ```powershell
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=clinical_workflow_db;Username=postgres;Password=YOUR_PASSWORD"
