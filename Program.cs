@@ -1,5 +1,7 @@
-using TheraSync.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TheraSync.Data;
+using TheraSync.Models;
 using TheraSync.Repositories;
 using TheraSync.Repositories.Interfaces;
 using TheraSync.Services;
@@ -20,6 +22,15 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services
+    .AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.Password.RequiredLength = 12;
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
+
 builder.Services.AddCors(o => o.AddPolicy("Angular", p => p
     .WithOrigins("http://localhost:4200")
     .AllowAnyHeader()
@@ -39,11 +50,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
-app.UseHttpsRedirection();
 app.UseCors("Angular");
-app.UseAuthorization();
-
 app.UseAuthorization();
 
 app.MapControllers();

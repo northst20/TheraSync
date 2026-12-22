@@ -23,26 +23,25 @@ namespace TheraSync.Controllers
         [HttpPost]
         public async Task<IActionResult> CreatePatient(CreatePatientRequest request)
         {
+            if (request.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
+                return BadRequest("Date of birth cannot be in the future.");
 
             var firstName = request.FirstName.Trim();
             var lastName = request.LastName.Trim();
 
             var exists = await _context.Patients.AnyAsync(p =>
-                p.FirstName == firstName &&
-                p.LastName == lastName &&
+                p.FirstName.ToLower() == firstName.ToLower() &&
+                p.LastName.ToLower() == lastName.ToLower() &&
                 p.DateOfBirth == request.DateOfBirth);
 
             if (exists)
                 return Conflict("A patient with the same first name, last name, and date of birth already exists.");
 
-            if (request.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
-                return BadRequest("Date of birth cannot be in the future.");
-
             var patient = new Patient
             {
                 Id = Guid.NewGuid(),
-                FirstName = request.FirstName,
-                LastName = request.LastName,
+                FirstName = firstName,
+                LastName = lastName,
                 DateOfBirth = request.DateOfBirth,
                 Email = request.Email,
                 PhoneNumber = request.PhoneNumber,
@@ -54,7 +53,8 @@ namespace TheraSync.Controllers
             try
             {
                 await _context.SaveChangesAsync();
-            } catch (DbUpdateException ex ) when (ex.InnerException is PostgresException { SqlState: "23505"})
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
             {
                 return Conflict("A patient with this name and date of birth already exists.");
             }
